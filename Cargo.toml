@@ -1,0 +1,20 @@
+[package]
+name = "aoc"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "2017-1"
+path = "2017/1/main.rs"
+
+[[bin]]
+name = "2026-1"
+path = "2026/1/main.rs"
+
+[[bin]]
+name = "2026-2"
+path = "2026/2/main.rs"
+
+[dependencies]
+# regex = "1"
+# itertools = "0.13"

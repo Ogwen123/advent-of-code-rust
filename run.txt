@@ -1,0 +1,2 @@
+rustc ./2017/1/main.rs --out-dir ./2017/1 && .\2017\1\main.exe
+rustc ./2026/1/main.rs --out-dir ./2026/1 && ./2026/1/main.exe
