@@ -1,11 +1,15 @@
+#[path = "../../utils.rs"]
+mod aoc_utils;
+
+use aoc_utils::lines;
 use std::collections::HashMap;
 use std::fs;
 
 fn part1(data: String) {
     let mut hm: HashMap<i32, i32> = HashMap::new();
 
-    for _i in data.split("\r\n") {
-        let i = _i.to_string().parse::<i32>().expect(_i);
+    for _i in lines(data) {
+        let i = _i.parse::<i32>().expect(_i.as_str());
         hm.entry(i).and_modify(|c| *c += 1).or_insert(1);
     }
 
@@ -18,8 +22,8 @@ fn part1(data: String) {
 fn part2(data: String) {
     let mut hm: HashMap<i32, i32> = HashMap::new();
 
-    for _i in data.split("\r\n") {
-        let i = _i.to_string().parse::<i32>().expect(_i);
+    for _i in lines(data) {
+        let i = _i.parse::<i32>().expect(_i.as_str());
         hm.entry(i).and_modify(|c| *c += 1).or_insert(1);
     }
 

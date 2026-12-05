@@ -15,6 +15,14 @@ path = "2026/1/main.rs"
 name = "2026-2"
 path = "2026/2/main.rs"
 
+[[bin]]
+name = "2026-3"
+path = "2026/3/main.rs"
+
+[[bin]]
+name = "2026-4"
+path = "2026/4/main.rs"
+
 [dependencies]
 # regex = "1"
 # itertools = "0.13"
