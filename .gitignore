@@ -1,3 +1,5 @@
 .idea
 /target
-**/main.exe
+**/main.exetest.txt
+input.txt
+main.exe
