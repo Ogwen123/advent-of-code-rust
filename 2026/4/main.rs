@@ -2,9 +2,9 @@
 mod aoc_utils;
 
 use crate::aoc_utils::{line, lines};
+use std::cmp::min;
 use std::collections::HashSet;
 use std::fs;
-use std::cmp::min;
 use std::time::Instant;
 
 fn repeat(seed: String, length: usize) -> String {
@@ -17,8 +17,7 @@ fn permutate(str: &String, _fillers: Option<Vec<char>>) -> Vec<String> {
     let mut output: Vec<String> = vec![str.clone()];
     // deduped list of non ? characters
     let fillers = if _fillers.is_none() {
-        str
-            .chars()
+        str.chars()
             .filter(|x| x != &'?')
             .collect::<HashSet<char>>()
             .into_iter()
@@ -62,8 +61,11 @@ fn compare_chunked_string(chunks: Vec<String>) -> bool {
 
     while let Some(curr) = ci.next() {
         for i in curr.chars().enumerate() {
-            if i.1 != '?' && allowed_string[i.0] as char != '?' && i.1 != allowed_string[i.0] as char{
-                return false
+            if i.1 != '?'
+                && allowed_string[i.0] as char != '?'
+                && i.1 != allowed_string[i.0] as char
+            {
+                return false;
             }
 
             if i.1 != '?' && allowed_string[i.0] as char == '?' {
@@ -74,7 +76,7 @@ fn compare_chunked_string(chunks: Vec<String>) -> bool {
 
     for chunk in ci {
         if !compare(chunk, &String::from_utf8(allowed_string.clone()).unwrap()) {
-            return false
+            return false;
         }
     }
 
@@ -82,6 +84,7 @@ fn compare_chunked_string(chunks: Vec<String>) -> bool {
 }
 
 fn part1(data: String) {
+    // takes ~165ms
     let mut total = 0;
     // very inefficient way of doing it, part 2 approach is much nicer
     for barcode in lines(data) {
@@ -89,7 +92,7 @@ fn part1(data: String) {
             total += 1;
             continue;
         }
-    
+
         let mut shortest = barcode.len();
         for perm in permutate(&barcode, None).iter() {
             for i in 1..barcode.len() {
@@ -109,12 +112,13 @@ fn part1(data: String) {
 }
 
 fn part2(data: String) {
+    // takes ~33ms
     let barcode = line(data);
     for i in 1..barcode.len() {
         let mut chunks: Vec<String> = Vec::with_capacity((barcode.len() / i) + 1);
 
         for j in 0..(barcode.len() / i) {
-            chunks.push(barcode[(i*j)..(i*j + i)].to_string())
+            chunks.push(barcode[(i * j)..(i * j + i)].to_string())
         }
         chunks.push(barcode[((barcode.len() / i) * i)..].to_string());
 

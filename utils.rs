@@ -6,7 +6,7 @@ pub fn lines(data: String) -> Vec<String> {
         .collect::<Vec<String>>()
 }
 
-pub fn line(data: String) -> String{
+pub fn line(data: String) -> String {
     let split = if data.contains("\r") { "\r\n" } else { "\n" };
 
     data.replace(split, "")
