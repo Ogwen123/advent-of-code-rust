@@ -5,7 +5,6 @@ use crate::aoc_utils::{line, lines};
 use std::cmp::min;
 use std::collections::HashSet;
 use std::fs;
-use std::time::Instant;
 
 fn repeat(seed: String, length: usize) -> String {
     let mut output: String = seed.as_str().repeat((length / seed.len()) + 1);

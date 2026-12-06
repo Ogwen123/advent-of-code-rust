@@ -1,8 +1,8 @@
 #[path = "../../utils.rs"]
 mod aoc_utils;
 
+use std::collections::HashSet;
 use std::fs;
-use std::collections::{HashSet, HashMap};
 
 
 #[derive(Clone, Debug, Eq, PartialEq, Hash)]
@@ -111,7 +111,7 @@ fn part1(data: String) {
         .map(|x| vec![x])
         .collect::<Vec<Vec<Part>>>();
 
-    for i in 0..2 {
+    for _ in 0..2 {
         perms.append(
             &mut get_next_permutation_layer(perms.clone(), parts.clone())
         );
