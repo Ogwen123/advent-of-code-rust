@@ -4,7 +4,6 @@ mod aoc_utils;
 use std::collections::HashSet;
 use std::fs;
 
-
 #[derive(Clone, Debug, Eq, PartialEq, Hash)]
 enum Part {
     Num(u32),
@@ -29,27 +28,46 @@ impl Part {
                 nums.next().unwrap().parse::<u32>().unwrap(),
             )
         } else if str.starts_with("[/") {
-            Part::Div(str.replace("[/", "").replace(']', "").parse::<u32>().unwrap())
+            Part::Div(
+                str.replace("[/", "")
+                    .replace(']', "")
+                    .parse::<u32>()
+                    .unwrap(),
+            )
         } else if str.starts_with("[*") {
-            Part::Mult(str.replace("[*", "").replace(']', "").parse::<u32>().unwrap())
+            Part::Mult(
+                str.replace("[*", "")
+                    .replace(']', "")
+                    .parse::<u32>()
+                    .unwrap(),
+            )
         } else {
-            Part::Num(str.replace("[", "").replace(']', "").parse::<u32>().unwrap())
+            Part::Num(
+                str.replace("[", "")
+                    .replace(']', "")
+                    .parse::<u32>()
+                    .unwrap(),
+            )
         }
     }
 
     fn apply(&self, curr: u32) -> u32 {
         match self {
-            Part::Num(x) => curr*10 + x,
-            Part::Mult(x)=> curr*x,
+            Part::Num(x) => curr * 10 + x,
+            Part::Mult(x) => curr * x,
             Part::Div(x) => curr / x,
-            Part::Rep(x, y) => curr.to_string().replace(x.to_string().as_str(), y.to_string().as_str()).parse::<u32>().unwrap(),
+            Part::Rep(x, y) => curr
+                .to_string()
+                .replace(x.to_string().as_str(), y.to_string().as_str())
+                .parse::<u32>()
+                .unwrap(),
             Part::Oct => {
                 let init_power = (curr as f64).sqrt().sqrt().floor() as u32;
 
                 let mut track = curr.clone();
                 let mut oct = String::new();
 
-                for i in 0..init_power+1 {
+                for i in 0..init_power + 1 {
                     let p = init_power - i;
                     let mut current_power = 0;
                     while track >= 8_u32.pow(p) {
@@ -60,9 +78,15 @@ impl Part {
                     oct += current_power.to_string().as_str();
                 }
 
-                oct.parse::<u32>().expect(format!("turning {} in oct got {}, init power was {}", curr, oct, init_power).as_str())
-            },
-            Part::Back => curr/10
+                oct.parse::<u32>().expect(
+                    format!(
+                        "turning {} in oct got {}, init power was {}",
+                        curr, oct, init_power
+                    )
+                    .as_str(),
+                )
+            }
+            Part::Back => curr / 10,
         }
     }
 }
@@ -106,21 +130,22 @@ fn part1(data: String) {
         .into_iter()
         .filter(|x| match x {
             Part::Num(_) | Part::Rep(_, _) => true,
-            _ => false
+            _ => false,
         })
         .map(|x| vec![x])
         .collect::<Vec<Vec<Part>>>();
 
     for _ in 0..2 {
-        perms.append(
-            &mut get_next_permutation_layer(perms.clone(), parts.clone())
-        );
+        perms.append(&mut get_next_permutation_layer(
+            perms.clone(),
+            parts.clone(),
+        ));
     }
 
     let mut total: HashSet<u32> = HashSet::new();
 
     for i in perms {
-        total.insert( calculate_parts(i));
+        total.insert(calculate_parts(i));
     }
     println!("{}", total.iter().sum::<u32>())
 }
@@ -136,7 +161,7 @@ fn part2(data: String) {
         .into_iter()
         .filter(|x| match x {
             Part::Num(_) | Part::Rep(_, _) => true,
-            _ => false
+            _ => false,
         })
         .map(|x| calculate_parts(vec![x]))
         .collect::<HashSet<u32>>();

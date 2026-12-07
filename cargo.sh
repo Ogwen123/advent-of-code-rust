@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gen-cargo.sh - regenerates Cargo.toml from every main.rs found under this folder
+# gen-cargo.sh - regenerates Cargo.toml from every main_old found under this folder
 
 cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 
