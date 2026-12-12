@@ -6,6 +6,10 @@ use std::collections::HashMap;
 use std::fmt::Debug;
 use std::fs;
 
+type Cols = HashMap<String, usize>;
+type Mat = Vec<Vec<f64>>;
+type Res = HashMap<String, Coords>;
+
 #[derive(Clone, Debug)]
 struct Coords {
     x: f64,
@@ -26,17 +30,20 @@ enum Eq {
 
 impl Eq {
     fn parse(lines: Vec<String>) -> Vec<Self> {
-        lines.into_iter().map(|x| {
-            if x.contains(" is at ") {
-                Self::parse_set(x)
-            } else if x.contains(" from ") {
-                Self::parse_relative_to(x)
-            } else if x.contains(" between ") {
-                Self::parse_between(x)
-            } else {
-                panic!("could not parse a line {}", x)
-            }
-        }).collect::<Vec<Eq>>()
+        lines
+            .into_iter()
+            .map(|x| {
+                if x.contains(" is at ") {
+                    Self::parse_set(x)
+                } else if x.contains(" from ") {
+                    Self::parse_relative_to(x)
+                } else if x.contains(" between ") {
+                    Self::parse_between(x)
+                } else {
+                    panic!("could not parse a line {}", x)
+                }
+            })
+            .collect::<Vec<Eq>>()
     }
 
     fn parse_set(line: String) -> Self {
@@ -89,14 +96,18 @@ impl Eq {
             panic!("invalid format: between coords names {}", line)
         };
 
-        Self::DoubleMinus { m: name.to_string(), a: n1.to_string(), b: n2.to_string()}
+        Self::DoubleMinus {
+            m: name.to_string(),
+            a: n1.to_string(),
+            b: n2.to_string(),
+        }
     }
 
     fn locs(&self) -> Vec<String> {
         match self {
-            Eq::Eq { a, ..} => vec![a.clone()],
-            Eq::Minus { a, b, ..} => vec![a.clone(), b.clone()],
-            Eq::DoubleMinus { m, a, b } => vec![a.clone(), b.clone(), m.clone()]
+            Eq::Eq { a, .. } => vec![a.clone()],
+            Eq::Minus { a, b, .. } => vec![a.clone(), b.clone()],
+            Eq::DoubleMinus { m, a, b } => vec![a.clone(), b.clone(), m.clone()],
         }
     }
 }
@@ -116,22 +127,22 @@ impl FormMatrix for Vec<Eq> {
         }
 
         let mut matrix = vec![vec![0_f64; cols.len() + 2]; self.len()];
-        
+
         let names = cols.len();
-        
+
         for (ind, eq) in self.iter().enumerate() {
             match eq {
-                Eq::Eq { a, c} => {
+                Eq::Eq { a, c } => {
                     matrix[ind][*cols.get(a).unwrap()] = 1_f64;
                     matrix[ind][names] = c.x;
-                    matrix[ind][names+1] = c.y;
-                },
-                Eq::Minus { a, b, d} => {
+                    matrix[ind][names + 1] = c.y;
+                }
+                Eq::Minus { a, b, d } => {
                     matrix[ind][*cols.get(a).unwrap()] = 1_f64;
                     matrix[ind][*cols.get(b).unwrap()] = -1_f64;
                     matrix[ind][names] = d.x;
-                    matrix[ind][names+1] = d.y;
-                },
+                    matrix[ind][names + 1] = d.y;
+                }
                 Eq::DoubleMinus { m, a, b } => {
                     matrix[ind][*cols.get(m).unwrap()] = 2_f64;
                     matrix[ind][*cols.get(a).unwrap()] = -1_f64;
@@ -144,12 +155,12 @@ impl FormMatrix for Vec<Eq> {
     }
 }
 
-type Cols = HashMap<String, usize>;
-type Mat = Vec<Vec<f64>>;
-type Res = HashMap<String, Coords>;
-
 fn subtract_scaled_row(matrix: &mut Mat, source: usize, target: usize, scale: f64) {
-    let subtracted = matrix[source].iter().zip(matrix[target].clone()).map(|x| x.1 - x.0 * scale).collect::<Vec<f64>>();
+    let subtracted = matrix[source]
+        .iter()
+        .zip(matrix[target].clone())
+        .map(|x| x.1 - x.0 * scale)
+        .collect::<Vec<f64>>();
     matrix[target] = subtracted;
 }
 
@@ -164,7 +175,7 @@ fn solve(_matrix: Mat, cols: Cols) -> Res {
     let mut pivots: Vec<(usize, usize)> = Vec::with_capacity(cols.len());
     for k in 0..cols.len() {
         if pivot >= matrix.len() {
-            break
+            break;
         }
 
         // find row with biggest value in column k
@@ -186,8 +197,8 @@ fn solve(_matrix: Mat, cols: Cols) -> Res {
         matrix[biggest_index] = temp;
 
         // subtract biggest row from every row under pivot
-        for i in pivot+1..matrix.len() {
-            let fac = matrix[i][k]/matrix[pivot][k];
+        for i in pivot + 1..matrix.len() {
+            let fac = matrix[i][k] / matrix[pivot][k];
             subtract_scaled_row(&mut matrix, pivot, i, fac)
         }
 
@@ -198,13 +209,14 @@ fn solve(_matrix: Mat, cols: Cols) -> Res {
     pivots.reverse();
     for (pivot, k) in pivots {
         for i in (0..pivot).rev() {
-            let fac = matrix[i][k]/matrix[pivot][k];
+            let fac = matrix[i][k] / matrix[pivot][k];
             subtract_scaled_row(&mut matrix, pivot, i, fac)
         }
     }
 
     // back substitute
-    let inverse_cols: HashMap<usize, String> = cols.clone().into_iter().map(|(k, v)| (v, k)).collect();
+    let inverse_cols: HashMap<usize, String> =
+        cols.clone().into_iter().map(|(k, v)| (v, k)).collect();
     let mut res: Res = HashMap::new();
     let mut res_len = 0;
 
@@ -214,15 +226,28 @@ fn solve(_matrix: Mat, cols: Cols) -> Res {
     loop {
         for index in 0..matrix.len() {
             let i = matrix.get_mut(index).unwrap();
-            let nonzero_cols = i[0..i.len() - 2].iter().zip(0..cols.len()).filter_map(|(value, name)| if !zeroish(*value) {Some(name.clone())} else {None}).collect::<Vec<usize>>();
+            let nonzero_cols = i[0..i.len() - 2]
+                .iter()
+                .zip(0..cols.len())
+                .filter_map(|(value, name)| {
+                    if !zeroish(*value) {
+                        Some(name.clone())
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Vec<usize>>();
             if nonzero_cols.len() == 1 {
                 let name = inverse_cols.get(&nonzero_cols[0]).unwrap().clone();
                 let scale = i[*cols.get(&name).unwrap()];
 
-                res.insert(name.clone(), Coords {
-                    x: i[cols.len()] / scale,
-                    y: i[cols.len() + 1] / scale
-                });
+                res.insert(
+                    name.clone(),
+                    Coords {
+                        x: i[cols.len()] / scale,
+                        y: i[cols.len() + 1] / scale,
+                    },
+                );
 
                 i[cols.len()] = 0_f64;
                 i[cols.len() + 1] = 0_f64;
@@ -243,7 +268,7 @@ fn solve(_matrix: Mat, cols: Cols) -> Res {
         }
 
         if res.len() == res_len {
-            break
+            break;
         }
 
         res_len = res.len();
