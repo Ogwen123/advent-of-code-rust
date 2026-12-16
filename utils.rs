@@ -12,13 +12,13 @@ pub fn line(data: String) -> String {
     data.replace(split, "")
 }
 
-pub struct Grid {
-    content: Vec<char>,
-    w: usize,
-    h: usize,
+pub struct Grid<T> {
+    pub content: Vec<T>,
+    pub w: usize,
+    pub h: usize,
 }
 
-impl Grid {
+impl<T> Grid<T> where T: From<char> + Copy {
     pub fn from(data: String) -> Self {
         let split = if data.contains("\r") { "\r\n" } else { "\n" };
 
@@ -27,9 +27,9 @@ impl Grid {
         let w = lines.clone().next().unwrap().len();
 
         let grid = lines
-            .map(|x| x.chars().collect::<Vec<char>>())
+            .map(|x| x.chars().map(|x| x.into()).collect::<Vec<T>>())
             .flatten()
-            .collect::<Vec<char>>();
+            .collect::<Vec<T>>();
 
         let h = grid.len() / w;
 
@@ -40,36 +40,12 @@ impl Grid {
         }
     }
 
-    pub fn get(self, x: usize, y: usize) -> char {
+    pub fn get(self, x: usize, y: usize) -> T {
         self.content[self.w * y + x]
     }
 
-    pub fn get_square(&self, x: usize, y: usize, size: usize) -> Option<(char, char, char, char)> {
-        if x + size > self.w || y + size > self.h {
-            return None;
-        }
-
-        Some((
-            self.content[self.w * y + x],
-            self.content[self.w * y + x + size],
-            self.content[self.w * (y + size) + x],
-            self.content[self.w * (y + size) + x + size],
-        ))
-    }
-
-    pub fn get_rotated_square(
-        &self,
-        x: usize,
-        y: usize,
-        size: usize,
-        r: usize,
-    ) -> Option<(char, char, char, char)> {
-        Some((
-            self.content[self.w * y + x + r],
-            self.content[self.w * (y + r) + x + size],
-            self.content[self.w * (y + size - r) + x],
-            self.content[self.w * (y + size) + x + size - r],
-        ))
+    pub fn set(&mut self, x: usize, y: usize, value: T) {
+        self.content[self.w * y + x] = value;
     }
 
     pub fn w(&self) -> usize {

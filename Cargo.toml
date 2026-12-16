@@ -39,6 +39,10 @@ path = "2026/7/main.rs"
 name = "2026-8"
 path = "2026/8/main.rs"
 
+[[bin]]
+name = "2026-9"
+path = "2026/9/main.rs"
+
 [dependencies]
 # regex = "1"
 # itertools = "0.13"

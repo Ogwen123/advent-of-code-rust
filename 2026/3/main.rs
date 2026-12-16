@@ -5,6 +5,48 @@ use aoc_utils::Grid;
 use std::cmp::min;
 use std::fs;
 
+trait Squares {
+    fn get_square(&self, x: usize, y: usize, size: usize) -> Option<(char, char, char, char)>;
+
+    fn get_rotated_square(
+        &self,
+        x: usize,
+        y: usize,
+        size: usize,
+        r: usize,
+    ) -> Option<(char, char, char, char)>;
+}
+
+impl Squares for Grid<char> {
+    fn get_square(&self, x: usize, y: usize, size: usize) -> Option<(char, char, char, char)> {
+        if x + size > self.w || y + size > self.h {
+            return None;
+        }
+
+        Some((
+            self.content[self.w * y + x],
+            self.content[self.w * y + x + size],
+            self.content[self.w * (y + size) + x],
+            self.content[self.w * (y + size) + x + size],
+        ))
+    }
+
+    fn get_rotated_square(
+        &self,
+        x: usize,
+        y: usize,
+        size: usize,
+        r: usize,
+    ) -> Option<(char, char, char, char)> {
+        Some((
+            self.content[self.w * y + x + r],
+            self.content[self.w * (y + r) + x + size],
+            self.content[self.w * (y + size - r) + x],
+            self.content[self.w * (y + size) + x + size - r],
+        ))
+    }
+}
+
 fn part1(data: String) {
     let grid = Grid::from(data);
 

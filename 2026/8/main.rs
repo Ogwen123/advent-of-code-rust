@@ -55,10 +55,8 @@ fn update_pos(pos: &mut usize, start_len: usize) {
 
     let step =
         ((-1_f64 + ((1 + 8 * (*pos - start_len + 1)) as f64).sqrt()) / 2_f64).ceil() as usize;
-
-    let step_start = start_len + (step * (step + 1)) / 2; // gives length after step_num steps (the end pos of the step)
-
-    let pos_in_step = *pos - (step_start - step);
+    
+    let pos_in_step = *pos - ((start_len + (step * (step + 1)) / 2) - step);
 
     *pos = ((2 * step) - 2) - pos_in_step;
 }
