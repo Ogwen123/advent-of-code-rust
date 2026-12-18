@@ -18,7 +18,10 @@ pub struct Grid<T> {
     pub h: usize,
 }
 
-impl<T> Grid<T> where T: From<char> + Copy {
+impl<T> Grid<T>
+where
+    T: From<char> + ToString + Copy,
+{
     pub fn from(data: String) -> Self {
         let split = if data.contains("\r") { "\r\n" } else { "\n" };
 
@@ -40,7 +43,7 @@ impl<T> Grid<T> where T: From<char> + Copy {
         }
     }
 
-    pub fn get(self, x: usize, y: usize) -> T {
+    pub fn get(&self, x: usize, y: usize) -> T {
         self.content[self.w * y + x]
     }
 
@@ -54,5 +57,16 @@ impl<T> Grid<T> where T: From<char> + Copy {
 
     pub fn h(&self) -> usize {
         self.h.clone()
+    }
+
+    pub fn print(&self) {
+        println!(
+            "{}",
+            self.content
+                .chunks(self.w)
+                .map(|chunk| chunk.iter().map(|x| x.to_string()).collect::<String>())
+                .collect::<Vec<String>>()
+                .join("\n")
+        );
     }
 }
